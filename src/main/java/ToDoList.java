@@ -62,15 +62,23 @@ public class ToDoList extends Application {
 
             tasks.addAll(loadTasksFromJson());
 
-            taskInput.setOnAction(e-> {
-                if (!taskInput.getText().isBlank()) {
-                    try {
-                        AddInJSON(taskInput.getText(), tasks);
-                        taskInput.clear();
+            taskInput.setOnAction(e -> {
+                if (taskInput.getText().isBlank()) return;
 
-                    } catch (IOException | ParseException ex) {
-                        throw new RuntimeException(ex);
+                try {
+                    if (editingTask != null) {
+                        EditInJson(taskInput.getText(), editingTask.getId(), tasks);
+                        editingTask = null;
+                        addButton.setText("Add");
+                    } else {
+                        AddInJSON(taskInput.getText(), tasks);
                     }
+
+                    taskInput.clear();
+                    taskInput.setPromptText("Enter a task");
+
+                } catch (IOException | ParseException ex) {
+                    throw new RuntimeException(ex);
                 }
             });
             taskList.setOnMouseClicked(e -> {
@@ -94,6 +102,7 @@ public class ToDoList extends Application {
                         // EDIT mode
                         try {
                             EditInJson(taskInput.getText(), editingTask.getId(), tasks);
+
                         } catch (IOException | ParseException ex) {
                             throw new RuntimeException(ex);
                         }
@@ -116,7 +125,7 @@ public class ToDoList extends Application {
                 Task selected = taskList.getSelectionModel().getSelectedItem();
                 if (selected != null){
                     try{
-                        DeleteInJSON(selected.getId(),tasks );
+                        DeleteInJSON(selected.getId());
                         tasks.remove(selected);
 
                     } catch (IOException | ParseException ex) {
@@ -174,6 +183,7 @@ public class ToDoList extends Application {
             }
         }
         saveJson(jsonArray);
+
 
     }
 
